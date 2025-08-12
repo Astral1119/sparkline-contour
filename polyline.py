@@ -29,7 +29,7 @@ import os
 import cv2
 import numpy as np
 
-from utils import render_stroke, render_contours, save_csv, save_svg
+from utils import render_stroke, render_contours, save_csv, save_svg, dedupe_consecutive, merge_same_gradient
 
 def chaikin(P: np.ndarray, iters: int = 1) -> np.ndarray:
     """
@@ -272,6 +272,10 @@ def main():
         
         if args.debug:
             render_stroke(stroke, W, H, f"{args.debug_dir}/05_final.png")
+
+    stroke = [ ( round(p[0]), round(p[1]) ) for p in stroke ]
+    stroke = dedupe_consecutive(np.array(stroke, np.float32), eps=1e-6)
+    stroke = merge_same_gradient(stroke)
     
     # save outputs
     print("\nSaving outputs...")
